@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ochena Admin</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="/style.css">
+<style>
+  table{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);word-break:break-all}
+  th{color:var(--muted)}
+  input[type=password]{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;min-width:240px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+</style>
+</head>
+<body>
+<header><div class="logo">ochena<span>.</span> admin</div></header>
+<main>
+  <h1 style="font-size:34px">Admin panel</h1>
+  <p class="sub">Enter your admin key to see who is online now, including IP addresses. Only you should know this key.</p>
+  <div class="row">
+    <input type="password" id="key" placeholder="Admin key" autocomplete="current-password">
+    <button class="primary small" id="load" type="button">Show users</button>
+    <button class="ghost small" id="refresh" type="button" hidden>Refresh</button>
+  </div>
+  <p class="fine" id="msg"></p>
+  <div id="out"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+$('key').value = sessionStorage.getItem('ochenaAdminKey') || '';
+async function load() {
+  const key = $('key').value.trim();
+  if (!key) { $('msg').textContent = 'Admin key dao age.'; return; }
+  sessionStorage.setItem('ochenaAdminKey', key);
+  $('msg').textContent = 'Loading…';
+  try {
+    const r = await fetch('/api/admin/users', { headers: { 'x-admin-key': key } });
+    const d = await r.json();
+    if (!r.ok) { $('msg').textContent = d.error || 'Holo na.'; $('out').innerHTML = ''; return; }
+    $('refresh').hidden = false;
+    $('msg').textContent = d.online + ' online · ' + d.waiting + ' waiting · ' + d.chatting + ' chatting';
+    if (!d.users.length) { $('out').innerHTML = '<p class="fine">Ekhon keu online nai.</p>'; return; }
+    $('out').innerHTML = '<table><tr><th>IP address</th><th>Gender</th><th>Wants</th><th>Region</th><th>Status</th><th>Online since</th></tr>' +
+      d.users.map((u) => '<tr><td>' + u.ip + '</td><td>' + u.gender + '</td><td>' + u.wantGender + '</td><td>' + u.region + '</td><td>' + u.status + '</td><td>' + new Date(u.onlineSince).toLocaleTimeString() + '</td></tr>').join('') +
+      '</table>';
+  } catch (e) { $('msg').textContent = 'Server e pouchano gelo na.'; }
+}
+$('load').onclick = load;
+$('refresh').onclick = load;
+$('key').onkeydown = (e) => { if (e.key === 'Enter') load(); };
+if ($('key').value) load();
+</script>
+</body>
+</html>

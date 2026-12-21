@@ -30,11 +30,16 @@ function readBody(req) {
     req.on('end', () => { try { resolve(JSON.parse(body || '{}')); } catch { resolve({}); } });
   });
 }
+function clientIp(req) {
+  const fwd = req.headers['x-forwarded-for'];
+  if (fwd) return String(fwd).split(',')[0].trim().slice(0, 64);
+  return (req.socket.remoteAddress || '').slice(0, 64);
+}
 function getClient(id, create) {
   if (!id || typeof id !== 'string' || id.length > 64) return null;
   let c = clients.get(id);
   if (!c && create) {
-    c = { id, res: null, region: 'global', interests: [], gender: '', wantGender: 'anyone', roomId: null, lastSeen: Date.now(), msgCount: 0, queueSince: 0, blocked: new Set(), lastMsgAt: 0 };
+    c = { id, res: null, region: 'global', interests: [], gender: '', wantGender: 'anyone', roomId: null, lastSeen: Date.now(), firstSeen: Date.now(), ip: '', msgCount: 0, queueSince: 0, blocked: new Set(), lastMsgAt: 0 };
     clients.set(id, c);
   }
   if (c) c.lastSeen = Date.now();
@@ -113,12 +118,30 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
 
+  if (p === '/api/admin/users') {
+    const key = process.env.ADMIN_KEY || '';
+    if (!key) return json(res, 503, { error: 'Admin is not set up yet. Set the ADMIN_KEY environment variable.' });
+    const given = String(req.headers['x-admin-key'] || '');
+    const a = Buffer.from(given), b = Buffer.from(key);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return json(res, 401, { error: 'Wrong admin key.' });
+    const users = [...clients.values()].map((c) => ({
+      ip: c.ip || 'unknown',
+      gender: c.gender || '-',
+      wantGender: c.wantGender,
+      region: c.region,
+      status: c.roomId ? 'chatting' : (queue.includes(c.id) ? 'waiting' : 'online'),
+      onlineSince: new Date(c.firstSeen).toISOString(),
+      lastSeen: new Date(c.lastSeen).toISOString(),
+    })).sort((x, y) => y.lastSeen.localeCompare(x.lastSeen));
+    return json(res, 200, { online: clients.size, waiting: queue.length, chatting: rooms.size * 2, users });
+  }
   if (p === '/api/stats') {
     return json(res, 200, { online: clients.size, waiting: queue.length, chatting: rooms.size * 2 });
   }
   if (p === '/api/events') {
     const c = getClient(url.searchParams.get('clientId'), true);
     if (!c) return json(res, 400, { error: 'bad client' });
+    c.ip = clientIp(req);
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
     c.res = res;
     res.write(': connected\n\n');
@@ -130,6 +153,7 @@ const server = http.createServer(async (req, res) => {
     const body = await readBody(req);
     const c = getClient(body.clientId, true);
     if (!c) return json(res, 400, { error: 'bad client' });
+    c.ip = clientIp(req);
 
     if (p === '/api/queue') {
       endRoom(c);
