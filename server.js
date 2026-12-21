@@ -135,8 +135,8 @@ const server = http.createServer(async (req, res) => {
       endRoom(c);
       c.region = ['global', 'bangladesh', 'india', 'pakistan', 'nepal', 'other'].includes(body.region) ? body.region : 'global';
       c.interests = Array.isArray(body.interests) ? body.interests.slice(0, 5).map((s) => String(s).slice(0, 24).toLowerCase()) : [];
-      c.gender = ['male', 'girl'].includes(body.gender) ? body.gender : '';
-      c.wantGender = ['anyone', 'male', 'girl'].includes(body.wantGender) ? body.wantGender : 'anyone';
+      c.gender = ['male', 'female'].includes(body.gender) ? body.gender : '';
+      c.wantGender = ['anyone', 'male', 'female'].includes(body.wantGender) ? body.wantGender : 'anyone';
       c.queueSince = Date.now();
       const match = tryMatch(c);
       return json(res, 200, match ? { status: 'matched', ...match } : { status: 'waiting' });

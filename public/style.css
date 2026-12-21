@@ -26,6 +26,7 @@ button{font:inherit;cursor:pointer;border-radius:14px;border:0}
 .spinner{width:52px;height:52px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--accent);animation:spin 0.9s linear infinite;margin:70px auto 20px}
 @keyframes spin{to{transform:rotate(360deg)}}
 #waiting{text-align:center}
+#chat[hidden]{display:none}
 #chat{display:flex;flex-direction:column;height:min(72vh,640px);background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-top:14px}
 .chatbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .chatbar small{display:block;color:var(--muted)}
