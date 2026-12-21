@@ -34,7 +34,7 @@ function getClient(id, create) {
   if (!id || typeof id !== 'string' || id.length > 64) return null;
   let c = clients.get(id);
   if (!c && create) {
-    c = { id, res: null, region: 'global', interests: [], roomId: null, lastSeen: Date.now(), msgCount: 0, queueSince: 0, blocked: new Set(), lastMsgAt: 0 };
+    c = { id, res: null, region: 'global', interests: [], gender: '', wantGender: 'anyone', roomId: null, lastSeen: Date.now(), msgCount: 0, queueSince: 0, blocked: new Set(), lastMsgAt: 0 };
     clients.set(id, c);
   }
   if (c) c.lastSeen = Date.now();
@@ -59,6 +59,8 @@ function endRoom(c, notifyPartner = true) {
 }
 function compatible(a, b) {
   if (a.blocked.has(b.id) || b.blocked.has(a.id)) return false;
+  if (a.wantGender !== 'anyone' && a.wantGender !== b.gender) return false;
+  if (b.wantGender !== 'anyone' && b.wantGender !== a.gender) return false;
   if (a.region !== 'global' && b.region !== 'global' && a.region !== b.region) return false;
   const shared = a.interests.filter((i) => b.interests.includes(i));
   if (a.interests.length && b.interests.length && shared.length === 0) {
@@ -133,6 +135,8 @@ const server = http.createServer(async (req, res) => {
       endRoom(c);
       c.region = ['global', 'bangladesh', 'india', 'pakistan', 'nepal', 'other'].includes(body.region) ? body.region : 'global';
       c.interests = Array.isArray(body.interests) ? body.interests.slice(0, 5).map((s) => String(s).slice(0, 24).toLowerCase()) : [];
+      c.gender = ['male', 'girl'].includes(body.gender) ? body.gender : '';
+      c.wantGender = ['anyone', 'male', 'girl'].includes(body.wantGender) ? body.wantGender : 'anyone';
       c.queueSince = Date.now();
       const match = tryMatch(c);
       return json(res, 200, match ? { status: 'matched', ...match } : { status: 'waiting' });

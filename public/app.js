@@ -18,7 +18,23 @@ for (const name of INTERESTS) {
   };
   $('interests').appendChild(b);
 }
-$('adult').onchange = () => { $('start').disabled = !$('adult').checked; };
+let myGender = '';
+let wantGender = 'anyone';
+function refreshStart() { $('start').disabled = !($('adult').checked && myGender); }
+$('adult').onchange = refreshStart;
+for (const b of $('myGender').querySelectorAll('.chip')) {
+  b.onclick = () => {
+    myGender = b.dataset.value;
+    for (const x of $('myGender').querySelectorAll('.chip')) x.classList.toggle('on', x === b);
+    refreshStart();
+  };
+}
+for (const b of $('wantGender').querySelectorAll('.chip')) {
+  b.onclick = () => {
+    wantGender = b.dataset.value;
+    for (const x of $('wantGender').querySelectorAll('.chip')) x.classList.toggle('on', x === b);
+  };
+}
 
 // Settings (saved on this device only)
 const settings = JSON.parse(localStorage.getItem('ochena-settings') || '{}');
@@ -86,7 +102,7 @@ function startChat(match) {
 }
 async function queue() {
   show('waiting');
-  const { data } = await api('/api/queue', { region: $('region').value, interests: [...picked] });
+  const { data } = await api('/api/queue', { region: $('region').value, interests: [...picked], gender: myGender, wantGender });
   if (data.status === 'matched') startChat(data);
 }
 $('start').onclick = queue;
