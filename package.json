@@ -1,0 +1,1 @@
+{"description":"Anonymous 1-to-1 text chat with random matching","engines":{"node":">=18"},"main":"server.js","name":"ochena-chat","private":true,"scripts":{"start":"node server.js"},"version":"0.1.0"}

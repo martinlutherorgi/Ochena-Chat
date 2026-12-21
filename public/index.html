@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ochena — Talk to a stranger, anonymously</title>
+<meta name="description" content="Free anonymous 1-to-1 text chat. No signup, no names. Adults only.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="logo">ochena<span>.</span></div>
+  <div class="online"><span class="dot"></span><span id="onlineCount">—</span> online
+    <button id="settingsBtn" class="ghost small" type="button">Settings</button>
+  </div>
+</header>
+
+<dialog id="settings">
+  <h2>Settings</h2>
+  <label class="agree"><input type="checkbox" id="lightTheme"> Light theme</label>
+  <label class="agree"><input type="checkbox" id="soundOn" checked> Play a sound when matched</label>
+  <form method="dialog"><button class="primary small">Done</button></form>
+</dialog>
+
+<main>
+  <!-- Landing / matching setup -->
+  <section id="home">
+    <h1>One stranger.<br>One conversation.</h1>
+    <p class="sub">Anonymous text chat with a random person online right now. No account, no name, no profile — in Bangla, Banglish or English.</p>
+
+    <label class="field">Match me with
+      <select id="region">
+        <option value="global">Anyone, anywhere</option>
+        <option value="bangladesh">Bangladesh first</option>
+        <option value="india">India first</option>
+        <option value="pakistan">Pakistan first</option>
+        <option value="nepal">Nepal first</option>
+        <option value="other">Somewhere else</option>
+      </select>
+    </label>
+
+    <div class="field">Interests <small>(pick up to 5, optional)</small>
+      <div id="interests" class="chips"></div>
+    </div>
+
+    <label class="agree">
+      <input type="checkbox" id="adult">
+      I am 18 or older and I agree to the rules: be kind, no spam, no links, no sharing personal details.
+    </label>
+
+    <button id="start" class="primary" disabled>Start chatting</button>
+    <p class="fine">Chats are not stored on the server. Links are blocked and contact details are hidden at the start of a chat.</p>
+  </section>
+
+  <!-- Waiting -->
+  <section id="waiting" hidden>
+    <div class="spinner"></div>
+    <h2>Finding someone…</h2>
+    <p class="sub">Hang on, we are looking for a stranger who is online now.</p>
+    <button id="cancelWait" class="ghost">Cancel</button>
+  </section>
+
+  <!-- Chat -->
+  <section id="chat" hidden>
+    <div class="chatbar">
+      <div>
+        <strong id="partnerTitle">Stranger</strong>
+        <small id="partnerMeta"></small>
+      </div>
+      <div class="actions">
+        <button id="game" class="ghost small">🎲 Game</button>
+        <button id="report" class="ghost small">Report</button>
+        <button id="end" class="ghost small">End</button>
+        <button id="next" class="primary small">Next →</button>
+      </div>
+    </div>
+    <div id="messages" aria-live="polite"></div>
+    <div id="typing" hidden>Stranger is typing…</div>
+    <form id="composer">
+      <input id="input" autocomplete="off" maxlength="1000" placeholder="Type a message…">
+      <button class="primary" type="submit">Send</button>
+    </form>
+  </section>
+
+  <section class="info">
+    <h2>How it works</h2>
+    <ol>
+      <li>Confirm you are 18+, pick a region or interests if you like.</li>
+      <li>We match you with one random person who is online.</li>
+      <li>Chat by text. Tap <strong>Next</strong> any time to meet someone new.</li>
+    </ol>
+    <h2>Stay safe</h2>
+    <ul>
+      <li>Never share your full name, address, school, phone number or passwords.</li>
+      <li>Everything a stranger says is unverified. Treat it that way.</li>
+      <li>Use Report to leave and block someone who breaks the rules.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Ochena — an independent anonymous chat. Text only. Adults only (18+).</footer>
+<script src="/app.js"></script>
+</body>
+</html>

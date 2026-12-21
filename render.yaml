@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: ochena-chat
+    runtime: node
+    plan: free
+    buildCommand: echo "No build step needed"
+    startCommand: node server.js
+    healthCheckPath: /api/stats
